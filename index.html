@@ -216,23 +216,6 @@
                 <h2 id="basic-people-heading">People &amp; Amounts</h2>
                 <span class="count-badge" id="basic-people-count">0</span>
               </div>
-              <button type="button" id="basic-add-row-btn" class="btn btn-primary btn-sm">
-                + Add Person
-              </button>
-            </div>
-
-            <div class="basic-table-header" aria-hidden="true">
-              <span>Name</span>
-              <span>Total Paid (math supported)</span>
-              <span></span>
-            </div>
-
-            <div id="basic-rows-list" class="basic-rows-list"></div>
-
-            <div class="basic-footer-hint">
-              <p class="helper-text">
-                Type names with spaces and math like <code>1200+400</code>.
-              </p>
               <button
                 type="button"
                 id="basic-try-sample-btn"
@@ -242,6 +225,26 @@
                 Try sample
               </button>
             </div>
+
+            <div class="basic-table-header" aria-hidden="true">
+              <span>Name</span>
+              <span>Total Paid</span>
+              <span></span>
+            </div>
+
+            <div id="basic-rows-list" class="basic-rows-list"></div>
+
+            <button
+              type="button"
+              id="basic-add-row-btn"
+              class="btn btn-add-block"
+            >
+              + Add Person
+            </button>
+
+            <p class="helper-text basic-helper">
+              Enter each person's name and total paid (supports <code>+</code> <code>-</code> <code>*</code> <code>/</code>). Leave unpaid as <code>0</code>.
+            </p>
           </section>
 
           <section class="card" id="basic-split-card" aria-labelledby="basic-split-heading">
@@ -298,7 +301,7 @@
             <button type="submit" class="btn btn-primary">Add</button>
           </form>
           <p class="helper-text">
-            Spaces are supported. Add multiple at once using commas.
+            Add multiple names at once using commas (e.g. Amit, Niloy).
           </p>
 
           <div id="people-list" class="chips-container" aria-live="polite"></div>
@@ -311,13 +314,6 @@
               <span class="step-pill">2</span>
               <h2 id="expenses-heading">Expenses</h2>
             </div>
-            <button
-              type="button"
-              id="add-expense-btn"
-              class="btn btn-primary btn-sm"
-            >
-              + Add Expense
-            </button>
           </div>
 
           <div id="expenses-list" class="expenses-list"></div>
@@ -325,6 +321,14 @@
           <div id="expenses-empty" class="empty-state">
             <p>Add at least 2 people above, then record who paid what.</p>
           </div>
+
+          <button
+            type="button"
+            id="add-expense-btn"
+            class="btn btn-add-block"
+          >
+            + Add Expense
+          </button>
         </section>
         </div>
       </section>

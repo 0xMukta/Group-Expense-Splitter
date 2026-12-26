@@ -1087,10 +1087,15 @@
           const rowEl = document.createElement("div");
           rowEl.className = "basic-row";
 
+          const nameCol = document.createElement("div");
+          nameCol.className = "basic-name-col";
+          const nameLabel = document.createElement("label");
+          nameLabel.className = "basic-field-label";
+          nameLabel.textContent = "Name";
           const nameInput = document.createElement("input");
           nameInput.type = "text";
           nameInput.className = "input";
-          nameInput.placeholder = `Name (e.g. ${placeholders[idx % placeholders.length]})`;
+          nameInput.placeholder = `e.g. ${placeholders[idx % placeholders.length]}`;
           nameInput.maxLength = 40;
           nameInput.value = row.name;
           nameInput.setAttribute("aria-label", `Person ${idx + 1} name`);
@@ -1101,14 +1106,19 @@
             syncBasicCustomRowsIfNeeded(latest);
             refreshBasicDiagnosticsInPlace(latest);
           });
+          nameCol.appendChild(nameLabel);
+          nameCol.appendChild(nameInput);
 
           const amtWrap = document.createElement("div");
           amtWrap.className = "amount-wrap";
+          const amtLabel = document.createElement("label");
+          amtLabel.className = "basic-field-label";
+          amtLabel.textContent = "Total Paid";
 
           const amtInput = document.createElement("input");
           amtInput.type = "text";
           amtInput.className = "input" + (!diag.amountOk ? " input-error" : "");
-          amtInput.placeholder = "0.00 or 1200+400";
+          amtInput.placeholder = "0.00 or 500+250";
           amtInput.value = row.amountExpr;
           amtInput.setAttribute("inputmode", "decimal");
           amtInput.setAttribute("autocomplete", "off");
@@ -1128,6 +1138,7 @@
             refreshBasicDiagnosticsInPlace(latest);
           });
 
+          amtWrap.appendChild(amtLabel);
           amtWrap.appendChild(amtInput);
           amtWrap.appendChild(createOperatorBar(amtInput));
           amtWrap.appendChild(previewEl);
@@ -1147,7 +1158,7 @@
             renderAll();
           });
 
-          rowEl.appendChild(nameInput);
+          rowEl.appendChild(nameCol);
           rowEl.appendChild(amtWrap);
           rowEl.appendChild(delBtn);
           els.basicRowsList.appendChild(rowEl);
@@ -1594,6 +1605,7 @@
       });
 
       els.addExpenseBtn.disabled = state.people.length === 0;
+      els.addExpenseBtn.hidden = state.people.length === 0;
     }
 
     function renderExpenses(calc) {
@@ -1692,11 +1704,11 @@
         amtCol.className = "amount-wrap";
         const amtLabel = document.createElement("label");
         amtLabel.className = "field-label";
-        amtLabel.textContent = "Amount (or math like 23+52-5+5*8)";
+        amtLabel.textContent = "Amount (or math like 100+5*10)";
         const amtInput = document.createElement("input");
         amtInput.type = "text";
         amtInput.className = "input" + (!diag.amountOk ? " input-error" : "");
-        amtInput.placeholder = "0.00 or 120+80";
+        amtInput.placeholder = "0.00 or 500+250";
         amtInput.value = exp.amountExpr;
         amtInput.setAttribute("inputmode", "decimal");
         amtInput.setAttribute("autocomplete", "off");
@@ -2269,8 +2281,13 @@
         state.basic.rows.push({ id: uid("b"), name: "", amountExpr: "" });
         saveState();
         renderAll();
-        const inputs = els.basicRowsList.querySelectorAll('input[type="text"]');
-        if (inputs.length >= 2) inputs[inputs.length - 2].focus();
+        const rows = els.basicRowsList.querySelectorAll(".basic-row");
+        const lastRow = rows[rows.length - 1];
+        if (lastRow) {
+          lastRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          const firstInput = lastRow.querySelector('input[type="text"]');
+          if (firstInput) firstInput.focus();
+        }
       });
     }
 
@@ -2349,6 +2366,13 @@
       state.expenses.push(createExpense());
       saveState();
       renderAll();
+      const cards = els.expensesList.querySelectorAll(".expense-card");
+      const lastCard = cards[cards.length - 1];
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const noteInput = lastCard.querySelector(".expense-note");
+        if (noteInput) noteInput.focus();
+      }
     });
 
     els.sampleBtn.addEventListener("click", () => {
