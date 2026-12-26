@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ContriCalc – Group Expense Splitter</title>
+  <meta
+    name="description"
+    content="Free, ad-free group expense splitter and bill calculator. Split trip, dinner, and flatmate bills equally, by percentage, or by exact amount, with built-in math expressions and instant settlement plans."
+  />
+  <meta
+    name="keywords"
+    content="group expense splitter, split bill calculator, debt settlement calculator, trip expense calculator, who owes whom, split bills with friends, free splitwise alternative"
+  />
+  <meta name="author" content="Muktadi" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://0xmukta.github.io/Group-Expense-Splitter/" />
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://0xmukta.github.io/Group-Expense-Splitter/" />
+  <meta property="og:site_name" content="ContriCalc" />
+  <meta property="og:title" content="ContriCalc – Free Group Expense Splitter &amp; Bill Calculator" />
+  <meta
+    property="og:description"
+    content="Split group bills cleanly with friends. Supports math expressions, partial splits, linked percentage/amount custom splits, and instant who-pays-whom plans."
+  />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ContriCalc – Free Group Expense Splitter &amp; Bill Calculator" />
+  <meta
+    name="twitter:description"
+    content="Split group expenses with friends in seconds. No sign-up, no ads, 100% private in your browser."
+  />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ContriCalc – Group Expense Splitter",
+      "description": "Free browser-based group expense splitter and debt settlement calculator with Basic and Advanced modes, math expressions, partial group splits, and linked percentage or exact amount splits.",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "isAccessibleForFree": true,
+      "author": {
+        "@type": "Person",
+        "name": "Muktadi",
+        "url": "https://www.linkedin.com/in/muktadi"
+      }
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does ContriCalc minimize the number of transactions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ContriCalc calculates each person's net balance and matches the person owed the most with the person who owes the most, repeating until everyone is settled. This keeps transfers minimal in practice – at most n - 1 transactions for a group of n people."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between Basic and Advanced mode?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Basic mode is a fast table where you enter one total paid per person and split the pool equally or by custom percentage/amount. Advanced mode lets you enter separate bills and exclude specific people from individual expenses (for example, a cab only some friends shared)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I split an expense if only some people shared it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In Advanced mode, tap the Split pill on that expense (for example, 4/4 Equal) and tap anyone who was not part of it to exclude them. Only the remaining selected people split that specific bill."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I split a bill by percentage or exact amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. In Basic mode, select Custom (% / Amount) under 2. Split. In Advanced mode, open the expense's Split drawer and switch to Custom (% / Amount). Typing a percentage automatically updates that person's amount, and typing an exact amount automatically updates their percentage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I type math expressions into an expense?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Amount and custom split inputs accept +, -, *, /, decimals, and parentheses (for example, 23+52-5+5*8). Main amount fields also show a live evaluated preview and quick operator buttons when focused."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I share the settlement plan as an image?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Tap Share in the Settlement Plan to generate a clean, theme-matched PNG summary with who pays whom and the full breakdown table. It uses your phone's share sheet on supported mobile browsers, or downloads the image on desktop. You can also tap Copy to paste it as plain text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my expense data sent to any server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. ContriCalc runs 100% locally in your browser with no sign-up, backend, ads, or tracking. Your entries are only saved in your device's localStorage so refreshing does not lose your list."
+          }
+        }
+      ]
+    }
+  </script>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <meta property="og:image" content="https://0xmukta.github.io/Group-Expense-Splitter/favicon.png" />
+  <meta name="twitter:image" content="https://0xmukta.github.io/Group-Expense-Splitter/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("contricalc_theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <img src="favicon.png" alt="ContriCalc logo" class="brand-logo" width="42" height="42" />
+        <div>
+          <h1>ContriCalc</h1>
+          <p class="subtitle">Free group expense splitter &amp; bill settlement calculator</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <label class="currency-control" for="currency-select">
+          <span class="sr-only">Currency symbol</span>
+          <select id="currency-select" aria-label="Currency symbol">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+            <option value="">No symbol</option>
+          </select>
+        </label>
+        <button type="button" id="sample-btn" class="btn btn-secondary btn-sm">
+          Sample
+        </button>
+        <button type="button" id="reset-btn" class="btn btn-ghost btn-sm">
+          Clear
+        </button>
+        <button
+          type="button"
+          id="theme-toggle"
+          class="btn btn-secondary btn-icon"
+          aria-label="Toggle light or dark theme"
+          title="Toggle theme"
+        >
+          <span id="theme-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mode-bar" role="tablist" aria-label="Calculator mode">
+      <div class="mode-switch">
+        <button
+          type="button"
+          id="mode-basic-btn"
+          class="mode-btn active"
+          role="tab"
+          aria-selected="true"
+          data-mode="basic"
+        >
+          Basic
+        </button>
+        <button
+          type="button"
+          id="mode-advanced-btn"
+          class="mode-btn"
+          role="tab"
+          aria-selected="false"
+          data-mode="advanced"
+        >
+          Advanced
+        </button>
+      </div>
+      <p id="mode-caption" class="mode-caption">
+        One total per person – best for quick equal or custom splits.
+      </p>
+    </div>
+
+    <div id="sample-banner" class="sample-banner" hidden>
+      <span>Showing <strong>sample data</strong> so you can explore the app.</span>
+      <button type="button" id="start-fresh-btn" class="btn btn-secondary btn-sm">
+        Start fresh
+      </button>
+    </div>
+
+    <main class="app-layout">
+      <section class="left-column" aria-label="Expense Inputs">
+        <!-- BASIC MODE PANEL -->
+        <div id="basic-panel" class="mode-panel">
+          <section class="card" id="basic-people-card" aria-labelledby="basic-people-heading">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="step-pill">1</span>
+                <h2 id="basic-people-heading">People &amp; Amounts</h2>
+                <span class="count-badge" id="basic-people-count">0</span>
+              </div>
+              <button type="button" id="basic-add-row-btn" class="btn btn-primary btn-sm">
+                + Add Person
+              </button>
+            </div>
+
+            <div class="basic-table-header" aria-hidden="true">
+              <span>Name</span>
+              <span>Total Paid (math supported)</span>
+              <span></span>
+            </div>
+
+            <div id="basic-rows-list" class="basic-rows-list"></div>
+
+            <div class="basic-footer-hint">
+              <p class="helper-text">
+                Type names with spaces and math like <code>1200+400</code>.
+              </p>
+              <button
+                type="button"
+                id="basic-try-sample-btn"
+                class="btn-link"
+                hidden
+              >
+                Try sample
+              </button>
+            </div>
+          </section>
+
+          <section class="card" id="basic-split-card" aria-labelledby="basic-split-heading">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="step-pill">2</span>
+                <h2 id="basic-split-heading">Split</h2>
+              </div>
+            </div>
+
+            <div class="segmented-control" role="group" aria-label="Basic split mode">
+              <button
+                type="button"
+                id="basic-split-equal-btn"
+                class="seg-btn active"
+              >
+                Equal
+              </button>
+              <button
+                type="button"
+                id="basic-split-custom-btn"
+                class="seg-btn"
+              >
+                Custom (% / Amount)
+              </button>
+            </div>
+
+            <div id="basic-split-body"></div>
+          </section>
+        </div>
+
+        <!-- ADVANCED MODE PANEL -->
+        <div id="advanced-panel" class="mode-panel" hidden>
+        <!-- 1. People -->
+        <section class="card" id="people-card" aria-labelledby="people-heading">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-pill">1</span>
+              <h2 id="people-heading">People</h2>
+              <span class="count-badge" id="people-count">0</span>
+            </div>
+          </div>
+
+          <form id="add-person-form" class="add-person-form" autocomplete="off">
+            <input
+              type="text"
+              id="person-name-input"
+              class="input"
+              placeholder="Add name(s), e.g. Amit, Niloy, Sourav"
+              maxlength="120"
+              enterkeyhint="done"
+              aria-label="Person name or comma-separated names"
+            />
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+          <p class="helper-text">
+            Spaces are supported. Add multiple at once using commas.
+          </p>
+
+          <div id="people-list" class="chips-container" aria-live="polite"></div>
+        </section>
+
+        <!-- 2. Expenses -->
+        <section class="card" id="expenses-card" aria-labelledby="expenses-heading">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-pill">2</span>
+              <h2 id="expenses-heading">Expenses</h2>
+            </div>
+            <button
+              type="button"
+              id="add-expense-btn"
+              class="btn btn-primary btn-sm"
+            >
+              + Add Expense
+            </button>
+          </div>
+
+          <div id="expenses-list" class="expenses-list"></div>
+
+          <div id="expenses-empty" class="empty-state">
+            <p>Add at least 2 people above, then record who paid what.</p>
+          </div>
+        </section>
+        </div>
+      </section>
+
+      <aside class="right-column" aria-label="Calculation Results">
+        <!-- 3. Settlement Plan -->
+        <section class="card card-highlight" id="settlement-card" aria-labelledby="settlement-heading">
+          <div class="card-header card-header-wrap">
+            <div class="card-title-group">
+              <span class="step-pill">3</span>
+              <h2 id="settlement-heading">Settlement Plan</h2>
+            </div>
+            <div class="settlement-actions">
+              <button
+                type="button"
+                id="copy-plan-btn"
+                class="btn btn-secondary btn-sm btn-with-icon"
+                disabled
+              >
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copy-plan-label">Copy</span>
+              </button>
+              <button
+                type="button"
+                id="share-image-btn"
+                class="btn btn-primary btn-sm btn-with-icon"
+                disabled
+              >
+                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+                <span id="share-image-label">Share</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">Total Spent</span>
+              <strong class="stat-value" id="stat-total">0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">People</span>
+              <strong class="stat-value" id="stat-people">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Avg / Person</span>
+              <strong class="stat-value" id="stat-avg">0.00</strong>
+            </div>
+          </div>
+
+          <div id="settlement-alerts" class="alerts-stack" aria-live="polite"></div>
+          <div id="settlement-list" class="settlement-list" aria-live="polite"></div>
+        </section>
+
+        <!-- 4. Summary Breakdown -->
+        <section class="card" id="summary-card" aria-labelledby="summary-heading">
+          <div class="card-header">
+            <h2 id="summary-heading">Summary Breakdown</h2>
+          </div>
+
+          <div class="table-wrap">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>Person</th>
+                  <th class="num">Paid</th>
+                  <th class="num">Share</th>
+                  <th class="num">Net Balance</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody">
+                <tr>
+                  <td colspan="4" class="table-empty">No people added yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="card info-section" aria-labelledby="about-heading">
+      <div class="info-intro">
+        <h2 id="about-heading">How ContriCalc works</h2>
+        <p>
+          ContriCalc is a free group expense splitter and debt settlement calculator for trips, dinners, and shared household bills. It automatically calculates who pays whom with minimal transfers.
+        </p>
+        <ul class="info-modes">
+          <li><strong>Basic mode:</strong> Enter one total per person and split equally or by custom percentage/amount.</li>
+          <li><strong>Advanced mode:</strong> Log separate bills and exclude people from individual expenses.</li>
+        </ul>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>How does ContriCalc minimize the number of transactions?</summary>
+          <p>
+            ContriCalc calculates each person's net balance and matches the person owed the most with the person who owes the most, repeating until everyone is settled. This keeps transfers minimal in practice – at most <code>n - 1</code> transactions for a group of <code>n</code> people.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>What is the difference between Basic and Advanced mode?</summary>
+          <p>
+            <strong>Basic</strong> mode is a fast table where you enter one total paid per person and split the pool equally or by custom percentage/amount. <strong>Advanced</strong> mode lets you enter separate bills and exclude specific people from individual expenses (for example, a cab only some friends shared).
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>How do I split an expense if only some people shared it?</summary>
+          <p>
+            In <strong>Advanced</strong> mode, tap the <strong>Split</strong> pill on that expense (for example, <code>4/4 Equal</code>) and tap anyone who was not part of it to exclude them. Only the remaining selected people split that specific bill.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I split a bill by percentage or exact amount?</summary>
+          <p>
+            Yes. In <strong>Basic</strong> mode, select <strong>Custom (% / Amount)</strong> under <strong>2. Split</strong>. In <strong>Advanced</strong> mode, open the expense's Split drawer and switch to <strong>Custom (% / Amount)</strong>. Typing a percentage automatically updates that person's amount, and typing an exact amount automatically updates their percentage.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I type math expressions into an expense?</summary>
+          <p>
+            Yes. Amount and custom split inputs accept <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, decimals, and parentheses (for example, <code>23+52-5+5*8</code>). Main amount fields also show a live evaluated preview and quick operator buttons when focused.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Can I share the settlement plan as an image?</summary>
+          <p>
+            Yes. Tap <strong>Share</strong> in the Settlement Plan to generate a clean, theme-matched PNG summary with who pays whom and the full breakdown table. It uses your phone's share sheet on supported mobile browsers, or downloads the image on desktop. You can also tap <strong>Copy</strong> to paste it as plain text.
+          </p>
+        </details>
+
+        <details class="faq-item">
+          <summary>Is my expense data sent to any server?</summary>
+          <p>
+            No. ContriCalc runs 100% locally in your browser with no sign-up, backend, ads, or tracking. Your entries are only saved in your device's localStorage so refreshing does not lose your list.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p>
+        Built by <strong>Muktadi</strong> &bull; Runs 100% locally in your browser (no sign-up, no tracking)
+      </p>
+      <p class="footer-links">
+        <a
+          href="https://github.com/0xMukta/Group-Expense-Splitter"
+          target="_blank"
+          rel="noopener noreferrer"
+        >GitHub Repo</a>
+        &bull;
+        <a
+          href="https://www.linkedin.com/in/muktadi"
+          target="_blank"
+          rel="noopener noreferrer"
+        >LinkedIn</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

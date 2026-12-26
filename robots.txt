@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://0xmukta.github.io/Group-Expense-Splitter/sitemap.xml
