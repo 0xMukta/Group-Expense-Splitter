@@ -160,8 +160,12 @@
 
   function formatMoney(cents, currencySymbol) {
     const sign = cents < 0 ? "-" : "";
-    const abs = Math.abs(cents);
-    const formatted = (abs / 100).toFixed(2);
+    const abs = Math.abs(cents) / 100;
+    const locale = currencySymbol === "₹" ? "en-IN" : "en-US";
+    const formatted = abs.toLocaleString(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
     return currencySymbol ? `${sign}${currencySymbol}${formatted}` : `${sign}${formatted}`;
   }
 
@@ -666,8 +670,61 @@
       ];
     }
 
+    function detectDefaultCurrency() {
+      try {
+        const tz =
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (tz === "Asia/Kolkata" || tz === "Asia/Calcutta") return "₹";
+        if (tz === "Europe/London") return "£";
+        if (
+          /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Kentucky|North_Dakota|Boise|Juneau|Sitka|Nome|Adak|Menominee)/.test(
+            tz
+          ) ||
+          tz === "Pacific/Honolulu"
+        ) {
+          return "$";
+        }
+        if (
+          /^Europe\/(Berlin|Paris|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Warsaw|Prague|Budapest|Stockholm|Copenhagen|Oslo|Zurich)/.test(
+            tz
+          )
+        ) {
+          if (
+            /^Europe\/(Warsaw|Prague|Budapest|Stockholm|Copenhagen|Oslo|Zurich)/.test(
+              tz
+            )
+          ) {
+            return "";
+          }
+          return "€";
+        }
+      } catch (_) {}
+
+      try {
+        const langs =
+          Array.isArray(navigator.languages) && navigator.languages.length > 0
+            ? navigator.languages
+            : [navigator.language || ""];
+        for (let i = 0; i < langs.length; i += 1) {
+          const lang = String(langs[i] || "").toUpperCase();
+          if (lang.endsWith("-IN") || lang === "HI" || lang === "BN") return "₹";
+          if (lang.endsWith("-GB") || lang.endsWith("-UK")) return "£";
+          if (lang.endsWith("-US")) return "$";
+          if (
+            /-(DE|FR|ES|IT|NL|BE|AT|IE|PT|FI|GR|LU|EE|LV|LT|SK|SI|CY|MT|HR)$/.test(
+              lang
+            )
+          ) {
+            return "€";
+          }
+        }
+      } catch (_) {}
+
+      return "₹";
+    }
+
     let state = {
-      currency: "₹",
+      currency: detectDefaultCurrency(),
       mode: "basic",
       basicIsSample: false,
       advancedIsSample: false,
@@ -686,7 +743,6 @@
 
     const els = {
       currencySelect: document.getElementById("currency-select"),
-      sampleBtn: document.getElementById("sample-btn"),
       resetBtn: document.getElementById("reset-btn"),
       themeToggle: document.getElementById("theme-toggle"),
       themeIcon: document.getElementById("theme-icon"),
@@ -2372,21 +2428,6 @@
         lastCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
         const noteInput = lastCard.querySelector(".expense-note");
         if (noteInput) noteInput.focus();
-      }
-    });
-
-    els.sampleBtn.addEventListener("click", () => {
-      if (
-        !currentModeIsSample() &&
-        currentModeHasData() &&
-        !window.confirm("Replace your current entries with sample data?")
-      ) {
-        return;
-      }
-      if (state.mode === "basic") {
-        loadBasicSampleData();
-      } else {
-        loadSampleData();
       }
     });
 
